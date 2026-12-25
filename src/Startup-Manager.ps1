@@ -26,7 +26,7 @@ $ErrorActionPreference = 'Stop'
 # The version lives here and in CHANGELOG.md; Build.cmd stops if they disagree.
 # Two-digit minor: 1.00, 1.01 ... 1.10. The release folder is "Startup Manager v<version>".
 $script:AppName     = 'Startup Manager'
-$script:AppVersion  = '1.01'
+$script:AppVersion  = '1.02'
 $script:Description = 'PowerShell/WPF tool for seeing and turning off what runs when Windows starts'
 $script:Copyright   = 'Copyright (c) 2026 Jason Rhodes'
 $script:RepoUrl     = 'https://github.com/jason4bury/Startup-Manager'
@@ -517,7 +517,7 @@ THINK TWICE
 Lines in amber are part of Windows, security software (such as your antivirus) or a device driver; the app asks before turning them off. Lines in red point at a program that isn't there any more: they are safe to turn off.
 
 THE LIST
-Type in the search box to find something. Open file location shows the program in Explorer. Refresh reads the list again (F5).
+Type in the search box to find something; Clear (or Esc) empties it. Open file location shows the program in Explorer. Refresh reads the list again (F5).
 
 LOOK
 The Look button switches between Light, Dark and the same as Windows, from the next start.
@@ -598,6 +598,7 @@ STYLES
           <TextBox x:Name="TxtSearch" ToolTip="Find a program"/>
           <TextBlock x:Name="TxtHint" Text="Search" Foreground="{Soft}" Margin="9,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
         </Grid>
+        <Button x:Name="BtnClearFind" Content="Clear" ToolTip="Empty the search box (Esc)"/>
         <Button x:Name="BtnRefresh" Content="Refresh" ToolTip="Read the list again (F5)" Margin="0"/>
       </StackPanel>
       <TextBlock x:Name="TxtSummary" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
@@ -689,7 +690,7 @@ try {
     $icon = Get-AssetImage 'Startup-Manager.ico'
     if ($icon) { $window.Icon = $icon }
     $ui = @{}
-    foreach ($n in 'BtnLook', 'BtnHelp', 'BtnAbout', 'TxtStatus', 'TxtSummary', 'TxtSearch', 'TxtHint', 'BtnRefresh', 'BtnOpen', 'BtnOn', 'BtnOff', 'TxtNote', 'Grid') { $ui[$n] = $window.FindName($n) }
+    foreach ($n in 'BtnLook', 'BtnHelp', 'BtnAbout', 'TxtStatus', 'TxtSummary', 'TxtSearch', 'TxtHint', 'BtnClearFind', 'BtnRefresh', 'BtnOpen', 'BtnOn', 'BtnOff', 'TxtNote', 'Grid') { $ui[$n] = $window.FindName($n) }
     $script:UI = $ui
     $setLook = { $ui.BtnLook.Content = switch ($script:Settings.Look) { 'Dark' { 'Look: Dark' } 'System' { 'Look: Auto' } default { 'Look: Light' } } }
     & $setLook
@@ -708,6 +709,8 @@ try {
     $ui.BtnOpen.Add_Click({ Invoke-Safely { $f = $ui.Grid.SelectedItem.File; Start-Process -FilePath 'explorer.exe' -ArgumentList "/select,`"$f`"" } })
     $ui.BtnRefresh.Add_Click({ Invoke-Safely { Update-List; Set-Status "Read again at $((Get-Date).ToString('HH:mm'))." } })
     $ui.TxtSearch.Add_TextChanged({ $ui.TxtHint.Visibility = if ($ui.TxtSearch.Text) { 'Collapsed' } else { 'Visible' }; Update-Filter })
+    $ui.BtnClearFind.Add_Click({ $ui.TxtSearch.Clear(); [void]$ui.TxtSearch.Focus() })
+    $ui.TxtSearch.Add_PreviewKeyDown({ param($s, $e) if ($e.Key -eq 'Escape' -and $ui.TxtSearch.Text) { $e.Handled = $true; $ui.TxtSearch.Clear() } })
     $window.Add_PreviewKeyDown({ param($s, $e) if ($e.Key -eq 'F5') { Invoke-Safely { Update-List }; $e.Handled = $true } })
     $window.Add_ContentRendered({
         Invoke-Safely {
