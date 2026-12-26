@@ -9,6 +9,7 @@ All notable changes to this project are documented here. The format follows
 ## [1.03] - 2026-12-26
 
 ### Changed
+- **Help** is much fuller: it now goes through the top line, every column of the list, the colours, the note under the list, every button and the Look setting.
 - Tidied the code: the few places where the app deliberately lets a small problem pass (for example when Windows has no light/dark setting to read) now say why. Nothing you see changes.
 
 ## [1.02] - 2026-12-25

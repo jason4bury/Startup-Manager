@@ -505,22 +505,46 @@ function Set-StartupItem([SmItem]$Item, [bool]$On) {
 # ---------------------------------------------------------------------------
 $script:HelpText = @'
 WHAT IT DOES
-Startup Manager lists everything that starts when Windows starts or when you sign in, and lets you turn things off (and on again) safely.
+Startup Manager lists everything that starts when Windows starts or when you sign in, and lets you turn things off (and on again) safely. It works the same way as Task Manager's Startup page: nothing is deleted or uninstalled, Windows just skips it at the next start, so anything you turn off can always be turned on again.
 
-WHERE THINGS COME FROM
-Your account (registry): programs set to start for you. All users (registry): programs set to start for everyone on this PC. Startup folders: shortcuts in your Startup folder or the all-users one. Scheduled tasks: tasks (not Windows' own) that run when you sign in or the PC starts.
-
-TURNING THINGS OFF
-Select a line and press Turn off; Turn on puts it back. It works the same way as Task Manager's Startup page: nothing is deleted or uninstalled, Windows just skips it at the next start. Items for all users and scheduled tasks need administrator rights, so Windows asks first. The change takes effect the next time you sign in or restart.
-
-THINK TWICE
-Lines in amber are part of Windows, security software (such as your antivirus) or a device driver; the app asks before turning them off. Lines in red point at a program that isn't there any more: they are safe to turn off.
+THE TOP LINE
+The line at the top counts what it found, for example "24 things start with Windows: 18 on, 6 off".
+Search: type part of a name, publisher or command and the list shows only the lines that match. Clear (or Esc in the search box) empties it and shows everything again.
+Refresh: reads the list again, for example after you install a program (F5 does the same).
 
 THE LIST
-Type in the search box to find something; Clear (or Esc) empties it. Open file location shows the program in Explorer. Refresh reads the list again (F5).
+Each line is one thing that starts with Windows. It opens with the ones that are on first, then the ones that are off, each in name order. Click a column heading to sort by that column; click it again to sort the other way. Point at a cell to see all of its text if it doesn't fit.
+Starts: On (in green) if Windows will start it, Off (in grey) if it has been turned off.
+Name: the program's own name where it has one, as Task Manager shows it, else the name of the entry. Point at the name to see any warning and, if it's different, the entry's own name.
+Publisher: the company that made the program, read from the program file. "Script (powershell.exe)" and the like mean it runs a script, so the script is what really starts, not Microsoft's program. Blank when the file doesn't say.
+From: where Windows finds it:
+- Your account (registry): set to start for you only.
+- All users (registry), and All users (registry, 32-bit): set to start for everyone on this PC.
+- Your Startup folder, and All users' Startup folder: a shortcut or file in one of the Startup folders.
+- Scheduled task (when you sign in), and Scheduled task (when the PC starts): a task in Task Scheduler. Windows' own tasks are not listed.
+Command: exactly what Windows runs.
 
-LOOK
-The Look button switches between Light, Dark and the same as Windows, from the next start.
+COLOURS
+Amber names are part of Windows, security software (such as your antivirus) or a device driver: think twice before turning them off, and the app asks first.
+Red names point at a program that isn't there any more (it was probably uninstalled): they are safe to turn off.
+
+THE NOTE UNDER THE LIST
+Pick a line and the note says where it comes from, or why to take care with it. It also says when Windows will ask for administrator rights to change it.
+
+THE BUTTONS UNDER THE LIST
+Open file location: shows the program in File Explorer, with it selected. It's greyed out when the program file isn't there.
+Turn on: lets Windows start a line that is off.
+Turn off: stops Windows starting a line that is on. For an amber line you're asked first: Turn it off, or Leave it on.
+Things for all users and scheduled tasks may need administrator rights, so Windows asks first. If you say no to Windows' question, nothing changes and the status line says so. A change takes effect the next time you sign in or restart the PC; the list shows it straight away.
+
+THE BOTTOM LINE
+The status line on the left says what the app has just done, such as "Read again at 10:30." or which line was turned off.
+Look: switches between Light, Dark and Auto (the same as Windows), from the next time the app starts.
+Help: this page.
+About: the version, where the app keeps its settings and log, and a link to the app's page on GitHub.
+
+SETTINGS
+The only setting is the Look. It's kept, with the app's log (a list of what it turned on or off and any problems), in the folder shown in About.
 '@
 
 function Show-Help {
