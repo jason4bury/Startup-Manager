@@ -26,7 +26,7 @@ $ErrorActionPreference = 'Stop'
 # The version lives here and in CHANGELOG.md; Build.cmd stops if they disagree.
 # Two-digit minor: 1.00, 1.01 ... 1.10. The release folder is "Startup Manager v<version>".
 $script:AppName     = 'Startup Manager'
-$script:AppVersion  = '1.02'
+$script:AppVersion  = '1.03'
 $script:Description = 'PowerShell/WPF tool for seeing and turning off what runs when Windows starts'
 $script:Copyright   = 'Copyright (c) 2026 Jason Rhodes'
 $script:RepoUrl     = 'https://github.com/jason4bury/Startup-Manager'
@@ -124,7 +124,7 @@ function Test-DarkLook {
         'Dark' { return $true }
         'System' {
             try { return ([int](Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' -Name AppsUseLightTheme -ErrorAction Stop).AppsUseLightTheme -eq 0) }
-            catch { return $false }
+            catch { return $false }  # no theme setting in the registry: use the light look
         }
         default { return $false }
     }
@@ -384,7 +384,7 @@ function Get-CommandFile([string]$Command) {
 
 function Get-Publisher([string]$File) {
     if (-not $File -or -not (Test-Path -LiteralPath $File -PathType Leaf)) { return '' }
-    try { return [string][Diagnostics.FileVersionInfo]::GetVersionInfo($File).CompanyName } catch { return '' }
+    try { return [string][Diagnostics.FileVersionInfo]::GetVersionInfo($File).CompanyName } catch { return '' }  # no version details in the file: no publisher shown
 }
 
 function Test-Approved([string]$Hive, [string]$Sub, [string]$Name) {
@@ -473,7 +473,7 @@ function Invoke-Elevated([string]$Script) {
             -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', $enc)
         if ($p.ExitCode -ne 0) { throw "the change didn't work (exit code $($p.ExitCode))" }
         return $true
-    } catch [ComponentModel.Win32Exception] { return $false }
+    } catch [ComponentModel.Win32Exception] { return $false }  # the Windows prompt was cancelled
 }
 
 function Set-StartupItem([SmItem]$Item, [bool]$On) {
