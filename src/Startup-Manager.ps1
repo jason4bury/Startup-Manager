@@ -26,7 +26,7 @@ $ErrorActionPreference = 'Stop'
 # The version lives here and in CHANGELOG.md; Build.cmd stops if they disagree.
 # Two-digit minor: 1.00, 1.01 ... 1.10. The release folder is "Startup Manager v<version>".
 $script:AppName     = 'Startup Manager'
-$script:AppVersion  = '1.04'
+$script:AppVersion  = '1.05'
 $script:Description = 'PowerShell/WPF tool for seeing and turning off what runs when Windows starts'
 $script:Copyright   = 'Copyright (c) 2026 Jason Rhodes'
 $script:RepoUrl     = 'https://github.com/jason4bury/Startup-Manager'
@@ -504,66 +504,125 @@ function Set-StartupItem([SmItem]$Item, [bool]$On) {
 #  Help
 # ---------------------------------------------------------------------------
 $script:HelpText = @'
-WHAT IT DOES
+=== Getting started
+## What it does
 Startup Manager lists everything that starts when Windows starts or when you sign in, and lets you turn things off (and on again) safely. It works the same way as Task Manager's Startup page: nothing is deleted or uninstalled, Windows just skips it at the next start, so anything you turn off can always be turned on again.
-
-THE TOP LINE
+## The top line
 The line at the top counts what it found, for example "24 things start with Windows: 18 on, 6 off".
-Search: type part of a name, publisher or command and the list shows only the lines that match. Clear (or Esc in the search box) empties it and shows everything again.
-Refresh: reads the list again, for example after you install a program (F5 does the same).
+- Search: type part of a name, publisher or command and the list shows only the lines that match. Clear (or Esc in the search box) empties it and shows everything again.
+- Refresh: reads the list again, for example after you install a program (F5 does the same).
 
-THE LIST
+=== The list
+## The list
 Each line is one thing that starts with Windows. It opens with the ones that are on first, then the ones that are off, each in name order. Click a column heading to sort by that column; click it again to sort the other way. Point at a cell to see all of its text if it doesn't fit.
-Starts: On (in green) if Windows will start it, Off (in grey) if it has been turned off.
-Name: the program's own name where it has one, as Task Manager shows it, else the name of the entry. Point at the name to see any warning and, if it's different, the entry's own name.
-Publisher: the company that made the program, read from the program file. "Script (powershell.exe)" and the like mean it runs a script, so the script is what really starts, not Microsoft's program. Blank when the file doesn't say.
-From: where Windows finds it:
+## The columns
+- Starts: On (in green) if Windows will start it, Off (in grey) if it has been turned off.
+- Name: the program's own name where it has one, as Task Manager shows it, else the name of the entry. Point at the name to see any warning and, if it's different, the entry's own name.
+- Publisher: the company that made the program, read from the program file. "Script (powershell.exe)" and the like mean it runs a script, so the script is what really starts, not Microsoft's program. Blank when the file doesn't say.
+- Command: exactly what Windows runs.
+## From
+Where Windows finds it:
 - Your account (registry): set to start for you only.
 - All users (registry), and All users (registry, 32-bit): set to start for everyone on this PC.
 - Your Startup folder, and All users' Startup folder: a shortcut or file in one of the Startup folders.
 - Scheduled task (when you sign in), and Scheduled task (when the PC starts): a task in Task Scheduler. Windows' own tasks are not listed.
-Command: exactly what Windows runs.
+## Colours
+- Amber names are part of Windows, security software (such as your antivirus) or a device driver: think twice before turning them off, and the app asks first.
+- Red names point at a program that isn't there any more (it was probably uninstalled): they are safe to turn off.
 
-COLOURS
-Amber names are part of Windows, security software (such as your antivirus) or a device driver: think twice before turning them off, and the app asks first.
-Red names point at a program that isn't there any more (it was probably uninstalled): they are safe to turn off.
-
-THE NOTE UNDER THE LIST
+=== Turning on and off
+## The note under the list
 Pick a line and the note says where it comes from, or why to take care with it. It also says when Windows will ask for administrator rights to change it.
-
-THE BUTTONS UNDER THE LIST
-Open file location: shows the program in File Explorer, with it selected. It's greyed out when the program file isn't there.
-Turn on: lets Windows start a line that is off.
-Turn off: stops Windows starting a line that is on. For an amber line you're asked first: Turn it off, or Leave it on.
+## The buttons under the list
+- Open file location: shows the program in File Explorer, with it selected. It's greyed out when the program file isn't there.
+- Turn on: lets Windows start a line that is off.
+- Turn off: stops Windows starting a line that is on. For an amber line you're asked first: Turn it off, or Leave it on.
 Things for all users and scheduled tasks may need administrator rights, so Windows asks first. If you say no to Windows' question, nothing changes and the status line says so. A change takes effect the next time you sign in or restart the PC; the list shows it straight away.
 
-THE BOTTOM LINE
-The status line on the left says what the app has just done, such as "Read again at 10:30." or which line was turned off.
-Look: switches between Light, Dark and Auto (the same as Windows), from the next time the app starts.
-Help: this page.
-About: the version, where the app keeps its settings and log, and a link to the app's page on GitHub.
-
-SETTINGS
+=== More
+## The bottom line
+- The status line on the left says what the app has just done, such as "Read again at 10:30." or which line was turned off.
+- Look: switches between Light, Dark and Auto (the same as Windows), from the next time the app starts.
+- Help: this page.
+- About: the version, where the app keeps its settings and log, and a link to the app's page on GitHub.
+## Settings
 The only setting is the Look. It's kept, with the app's log (a list of what it turned on or off and any problems), in the folder shown in About.
 '@
 
 function Show-Help {
+    <# Help, one page per topic (buttons along the top). -Topic opens a page, such as More. #>
+    param([string]$Topic = 'Getting started', $Owner = $script:Window)
     $x = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Width="620" Height="560" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
-        FontFamily="Segoe UI" FontSize="13" Background="{Card}" Foreground="{Ink}">
+        Width="1100" Height="880" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
+        FontFamily="Segoe UI" FontSize="14.5" Background="{Card}" Foreground="{Ink}">
   <Window.Resources>
 STYLES
   </Window.Resources>
-  <DockPanel Margin="22,18,22,16">
+  <DockPanel Margin="24,18,24,16">
+    <WrapPanel x:Name="HelpTabs" DockPanel.Dock="Top" Margin="0,0,0,14"/>
     <Button x:Name="HelpClose" DockPanel.Dock="Bottom" Content="Close" HorizontalAlignment="Right" MinWidth="80" Margin="0,14,0,0" IsCancel="True" IsDefault="True"/>
-    <ScrollViewer VerticalScrollBarVisibility="Auto"><TextBlock x:Name="HelpText" TextWrapping="Wrap" LineHeight="20"/></ScrollViewer>
+    <Border BorderBrush="{Line}" BorderThickness="0,1,0,0" Padding="0,10,0,0">
+      <ScrollViewer x:Name="HelpScroll" VerticalScrollBarVisibility="Auto"><StackPanel x:Name="HelpHost" Margin="0,0,14,0" MaxWidth="880" HorizontalAlignment="Left"/></ScrollViewer>
+    </Border>
   </DockPanel>
 </Window>
 '@.Replace('STYLES', $script:Styles)
-    $w = New-XamlWindow $x $script:Window
+    $w = New-XamlWindow $x $Owner
     $w.Title = "$script:AppName Help"
-    $w.FindName('HelpText').Text = $script:HelpText
+    $pages = [ordered]@{}
+    $name = ''
+    foreach ($line in ($script:HelpText -split "`r?`n")) {
+        if ($line -match '^=== (.+)$') { $name = $Matches[1]; $pages[$name] = New-Object System.Collections.Generic.List[string]; continue }
+        if ($name) { $pages[$name].Add($line) }
+    }
+    $state = @{ Window = $w; Pages = $pages; Host = $w.FindName('HelpHost'); Scroll = $w.FindName('HelpScroll'); Tabs = $w.FindName('HelpTabs'); Buttons = @{} }
+    $state.Show = {
+        param($st, [string]$Page)
+        $hostPanel = $st.Host
+        $hostPanel.Children.Clear()
+        foreach ($k in $st.Buttons.Keys) {
+            $b = $st.Buttons[$k]
+            if ($k -eq $Page) { $b.Style = $st.Window.FindResource('Accent') } else { $b.ClearValue([Windows.FrameworkElement]::StyleProperty) }
+        }
+        $title = New-Object Windows.Controls.TextBlock
+        $title.Text = $Page; $title.FontSize = 22; $title.FontWeight = 'SemiBold'; $title.Margin = '0,0,0,4'
+        [void]$hostPanel.Children.Add($title)
+        foreach ($line in $st.Pages[$Page]) {
+            if (-not $line.Trim()) { continue }
+            $tb = New-Object Windows.Controls.TextBlock
+            $tb.TextWrapping = 'Wrap'; $tb.LineHeight = 22
+            if ($line -match '^## (.+)$') {
+                $tb.Text = $Matches[1]; $tb.FontWeight = 'SemiBold'; $tb.FontSize = 16; $tb.Foreground = Get-Brush 'Accent'; $tb.Margin = '0,16,0,6'
+                [void]$hostPanel.Children.Add($tb); continue
+            }
+            $mark = ''
+            if ($line -match '^(\d+)\. (.+)$') { $mark = "$($Matches[1])."; $line = $Matches[2] }
+            elseif ($line -match '^- (.+)$') { $mark = [string][char]0x2022; $line = $Matches[1] }
+            if ($mark) {
+                $row = New-Object Windows.Controls.DockPanel
+                $row.Margin = '6,2,0,4'
+                $m = New-Object Windows.Controls.TextBlock
+                $m.Text = $mark; $m.Width = 26; $m.Foreground = Get-Brush 'Accent'; $m.FontWeight = 'SemiBold'; $m.LineHeight = 22
+                [Windows.Controls.DockPanel]::SetDock($m, 'Left')
+                $tb.Text = $line
+                [void]$row.Children.Add($m); [void]$row.Children.Add($tb)
+                [void]$hostPanel.Children.Add($row); continue
+            }
+            $tb.Text = $line; $tb.Margin = '0,0,0,6'
+            [void]$hostPanel.Children.Add($tb)
+        }
+        $st.Scroll.ScrollToTop()
+    }
+    foreach ($p in $pages.Keys) {
+        $b = New-Object Windows.Controls.Button
+        $b.Content = $p; $b.Margin = '0,0,8,8'; $b.MinWidth = 90; $b.Tag = @{ St = $state; Page = $p }
+        $b.Add_Click({ & $this.Tag.St.Show $this.Tag.St $this.Tag.Page })
+        $state.Buttons[$p] = $b
+        [void]$state.Tabs.Children.Add($b)
+    }
+    if (-not $pages.Contains($Topic)) { $Topic = @($pages.Keys)[0] }
+    & $state.Show $state $Topic
     $w.FindName('HelpClose').Add_Click({ [Windows.Window]::GetWindow($this).Close() })
     [void]$w.ShowDialog()
 }
