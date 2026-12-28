@@ -26,7 +26,7 @@ $ErrorActionPreference = 'Stop'
 # The version lives here and in CHANGELOG.md; Build.cmd stops if they disagree.
 # Two-digit minor: 1.00, 1.01 ... 1.10. The release folder is "Startup Manager v<version>".
 $script:AppName     = 'Startup Manager'
-$script:AppVersion  = '1.05'
+$script:AppVersion  = '1.06'
 $script:Description = 'PowerShell/WPF tool for seeing and turning off what runs when Windows starts'
 $script:Copyright   = 'Copyright (c) 2026 Jason Rhodes'
 $script:RepoUrl     = 'https://github.com/jason4bury/Startup-Manager'
@@ -547,6 +547,8 @@ Things for all users and scheduled tasks may need administrator rights, so Windo
 - About: the version, where the app keeps its settings and log, and a link to the app's page on GitHub.
 ## Settings
 The only setting is the Look. It's kept, with the app's log (a list of what it turned on or off and any problems), in the folder shown in About.
+## Opening Help
+Press F1 (or the Help button) to open this Help.
 '@
 
 function Show-Help {
@@ -669,7 +671,7 @@ STYLES
       <DockPanel>
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
           <Button x:Name="BtnLook"/>
-          <Button x:Name="BtnHelp" Content="Help"/>
+          <Button x:Name="BtnHelp" Content="Help" ToolTip="Help (F1)"/>
           <Button x:Name="BtnAbout" Content="About" Margin="0"/>
         </StackPanel>
         <TextBlock x:Name="TxtStatus" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{Soft}"/>
@@ -784,6 +786,7 @@ try {
         Set-Status 'Look saved. It is used the next time the app starts.'
     })
     $ui.BtnHelp.Add_Click({ Show-Help })
+    $window.Add_PreviewKeyDown({ param($s, $e) if ($e.Key -eq 'F1') { $e.Handled = $true; Show-Help } })
     $ui.BtnAbout.Add_Click({ Show-About -Owner $window })
     $ui.Grid.ItemsSource = $script:Items
     $ui.Grid.Add_SelectionChanged({ Update-Buttons })
